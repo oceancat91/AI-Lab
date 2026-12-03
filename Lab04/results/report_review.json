@@ -1,0 +1,52 @@
+{
+  "review_date": "2026-12-04",
+  "pdf_sha256": "a77b6aac0b1f2b396f788ae4b8045a57ed6dc3024ac7e2fd33c1b91747d63ce4",
+  "sources_sha256": {
+    "report.tex": "6674479322330e82a1e9e1aa820c2d8ec23281501ee763dd99ec0b8ce28d5c0d",
+    "实验报告模板.tex": "5da4581bc9b5622b4f897f097ebab20c6095f4afdf566a754fc46560577fff9e",
+    "results/analysis.json": "dc3618cd6f103e4a660dd9e454cf2294f5d360d0acbd2c3eb8060cbd917726b8",
+    "results/test.json": "d5d5e9a8190ea9001e9ebaaf07366e1b69460356edaea24cde25a55e019ad870",
+    "results/selection.json": "ced791ff5e122727ef6dff59056584a3436134b8fcd7470c2670d55322d17cab"
+  },
+  "pages_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "render_method": "Poppler pdftoppm, 120 dpi, all final page PNGs visually inspected.",
+  "page_sha256": {
+    "page-1.png": "2dce2bd22c1480063674ed2578807998044c1486f5e8ba2fce2b904a1ef7e143",
+    "page-2.png": "9a3b6d3cc522abac9405ae917933448bb334a9616b61bac72af3eb069cf944c2",
+    "page-3.png": "46c379b621adb5099e1505683512e97310a91d064ba3470a4a09a88ee3a67ebe",
+    "page-4.png": "2f3aaa3f07c947cff93d6e5bdc32179a9493b86edfca3d883c2ca53fddd14b29",
+    "page-5.png": "b4945d49ed4ccdab5ccfaaf48e198ab5aeed52bb0d1c963e86e54adbc5ac812b",
+    "page-6.png": "13f351c02566290b1aa5d0ef4f467546ef543500324736e3095270e04078ae69",
+    "page-7.png": "86b0aa4d8dd480f6ce8c706fac7b16abbf58c914e94e5ff87016d3167f0c3e62"
+  },
+  "page_size": "A4",
+  "preamble_byte_identical": true,
+  "sections": [
+    "实验目的",
+    "实验环境",
+    "实验原理",
+    "实验方法",
+    "实验结果与分析",
+    "讨论",
+    "实验总结"
+  ],
+  "checks": [
+    "Name and student number verified in the visible title block",
+    "All four systems and all 20 test scores matched the compiled PDF",
+    "CJK, western text, formulas, code, three tables and four vector figures legible",
+    "Captions, header, footer, links and references reviewed on the final pages"
+  ],
+  "tex_notes": "The supplied fancyhdr layout emits a headheight advisory during template and report compilation. All seven header rules and page numbers were inspected. No overfull boxes, missing glyphs or unresolved references in the final log.",
+  "replication": [
+    "Clean restart through stage 2 reproduced the tokenizer, data manifest and eight invariant checks byte-for-byte",
+    "All 1000 reference hashes for each of four systems matched in an independent pass; BLEU-1/2/4, ROUGE-L and the mean of recorded BERTScore F1 values were recalculated"
+  ]
+}

@@ -62,3 +62,9 @@
 - 课程指定数据与模型。[Multi30k](https://huggingface.co/datasets/bentrevett/multi30k) · [DeBERTa-large-MNLI](https://huggingface.co/microsoft/deberta-large-mnli)
 - 图像描述翻译语料、全局注意力、Transformer 与归一化位置。[Elliott 等](https://aclanthology.org/W16-3210/) · [Luong 等](https://aclanthology.org/D15-1166/) · [Vaswani 等](https://arxiv.org/abs/1706.03762) · [Xiong 等](https://proceedings.mlr.press/v119/xiong20b.html)
 - 长度惩罚与语义评分。[Wu 等](https://arxiv.org/abs/1609.08144) · [BERTScore 实现](https://github.com/Tiiiger/bert_score)
+
+## 7. 执行记录
+
+2026-12-03 先登记流程和规范，再完成七组训练与验证选择。2026-12-04 完成测试、图表和报告。总计 56 轮，纯训练耗时 40.25 分钟。参数量分别为 R0 基线 355,392、T0 基线 365,568。验证集为每个家族选定宽度 4、长度惩罚 0.6 的束搜索。R1 和 T0 的测试 BLEU-4 分别为 22.03 和 25.41。
+
+题面列出的五类加分工作对应报告第 2–6 页。7 页 PDF 的导言区与所给模板逐字节一致，七个章节、三张结果表和四幅图已经核对。复现入口、阶段检查和逐句证据见 [README](README.md)、[测试汇总](results/test.json) 和 [报告核对记录](results/report_review.json)。

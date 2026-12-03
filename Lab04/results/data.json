@@ -1,0 +1,41 @@
+{
+  "dataset": "bentrevett/multi30k",
+  "revision": "4589883f3d09d4ef6361784e03f0ead219836469",
+  "direction": "de-en",
+  "fitted_on": "train",
+  "training_pairs": 29000,
+  "validation_pairs": 1014,
+  "vocabulary": 1536,
+  "tokenizer_sha256": "1e3fdeab537abad5baac245654de6dfccf60957424d88ffc0a14bd727f7ab2b0",
+  "token_counts": {
+    "train": {
+      "de": {
+        "tokens": 590898,
+        "unknown": 0,
+        "max_length": 74
+      },
+      "en": {
+        "tokens": 540553,
+        "unknown": 0,
+        "max_length": 69
+      }
+    },
+    "val": {
+      "de": {
+        "tokens": 21159,
+        "unknown": 0,
+        "max_length": 60
+      },
+      "en": {
+        "tokens": 18960,
+        "unknown": 0,
+        "max_length": 52
+      }
+    }
+  },
+  "sha256": {
+    "train.jsonl": "de8a1bb324fcf14c44b17b2baee60304c9aba9e5f5889da8a955ffffebc71abb",
+    "val.jsonl": "f23e04140ebb001299365cd1d041da54c6cdd970b6eba64b7124242580f05e52",
+    "test.jsonl": "0b997c04e05614fdca57c7997bb42822db69b4177d6dc96d80a5a6af8a758588"
+  }
+}

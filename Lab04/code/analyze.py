@@ -27,7 +27,7 @@ def save_figure(fig, name):
 
 def training_figures(runs, selection):
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 2.65), sharey=True, layout='constrained')
-    for ax, family, title in zip(axes, ('R', 'T'), ('GRU translations', 'Transformer translations')):
+    for ax, family, title in zip(axes, ('R', 'T'), ('GRU models', 'Transformer models')):
         for key, summary in runs.items():
             if not key.startswith(family):
                 continue
@@ -128,7 +128,7 @@ def generation_figure(test):
         ax.set(ylim=(-.03,1.04), xticks=x, ylabel=f'{key}  P(token)')
         ax.set_xticklabels([t['chosen'].replace('▁','·') for t in trace], rotation=36,
                            ha='right', rotation_mode='anchor', fontsize=8)
-        ax.legend(loc='upper right', ncol=2, fontsize=7)
+        ax.legend(loc='center left', bbox_to_anchor=(1.005, .5), fontsize=7)
     save_figure(fig, 'generation')
     return traces
 

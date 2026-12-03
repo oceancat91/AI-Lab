@@ -1,0 +1,355 @@
+
+\documentclass[UTF8,a4paper,12pt,fontset=fandol]{ctexart}
+
+% ==========================================
+% 1. 基础宏包
+% ==========================================
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+
+% ==========================================
+% 2. 页面设置
+% ==========================================
+\geometry{
+    a4paper,
+    left=1.2cm,
+    right=1cm,
+    top=2.5cm,
+    bottom=2.4cm
+}
+
+% 正文中文：Fandol 宋体（跨平台）
+% 正文英文：Times 风格字体
+\setmainfont{TeX Gyre Termes}
+
+% 正文字号：小四（12pt）
+\AtBeginDocument{\zihao{-4}}
+
+% 1.5 倍行距
+\setstretch{1.2}
+
+% 段落设置
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+
+% ==========================================
+% 3. 标题格式
+% ==========================================
+\ctexset{
+    section = {
+        format = \heiti\zihao{4},
+        beforeskip = 1.5ex,
+        afterskip = 1ex
+    },
+    subsection = {
+        format = \heiti\zihao{-4},
+        beforeskip = 1ex,
+        afterskip = 0.5ex
+    },
+    subsubsection = {
+        format = \heiti\zihao{-4},
+        beforeskip = 0.8ex,
+        afterskip = 0.4ex
+    }
+}
+
+% ==========================================
+% 4. 图表设置
+% ==========================================
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    labelsep=quad
+}
+
+% ==========================================
+% 5. 代码设置
+% ==========================================
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    xleftmargin=1em
+}
+
+% ==========================================
+% 6. 页眉页脚
+% ==========================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{实验报告}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ==========================================
+% 7. 超链接
+% ==========================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% ==========================================
+% 正文开始
+% ==========================================
+\begin{document}
+
+% ==========================================
+% 报告标题与基本信息
+% ==========================================
+\begin{center}
+    {\heiti\zihao{2} Multi30k 德译英：GRU 与 Transformer}
+
+    \vspace{0.5cm}
+
+    \begin{tabular}{rlrl}
+        课程名称： & 当代人工智能 &
+        实验名称： & 实验四：Seq2Seq 机器翻译 \\
+        学生姓名： & 张艺嘉 &
+        学生学号： & 10245501451 \\
+    \end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+
+% ==========================================
+\section{实验目的}
+
+将 Multi30k 的德语图像描述翻译为英语，比较固定向量 GRU 与自建 Transformer。在相同语料、词表和训练预算下，考察编码器如何传递信息，以及解码时扩大搜索范围能否改善最终译文。实验包含七组训练，并在验证集上选定模型和解码设置。两类优选系统在 1,000 条官方测试句上的 BLEU-4 分别为 22.03 和 25.41。
+
+\section{实验环境}
+
+\begin{itemize}
+    \item 操作系统与硬件为 Windows（构建 26300）、AMD Ryzen 5 5600H，训练采用 CPU、4 个计算线程和 FP32。
+    \item Python 3.11.18、PyTorch 2.5.1、SentencePiece 0.2.3、SacreBLEU 2.5.1、Transformers 4.46.3、BERTScore 0.3.13，由 conda 管理。
+    \item 统一种子为 42。训练计时覆盖每轮从首批前向到末批参数更新的过程，验证计时另存。代码、环境锁文件和逐轮记录见\href{https://github.com/oceancat91/AI-Lab/tree/main/Lab04}{实验仓库}。
+\end{itemize}
+
+\section{实验原理}
+\subsection{问题定义}
+
+给定德语子词序列 $x_{1:S}$ 与英文子词序列 $y_{1:T}$，生成器按从左到右的顺序预测下一个英文子词。$y_0$ 为起始符，$y_T$ 为结束符。条件概率分解为
+\begin{equation}
+    p_\theta(y_{1:T}\mid x_{1:S})
+    =\prod_{t=1}^{T}p_\theta(y_t\mid y_{<t},x_{1:S}).
+\end{equation}
+固定向量 GRU 用编码器末状态初始化解码器。带注意力的 GRU 保留全部源状态 $h_i$，对解码状态 $s_t$ 计算 $\alpha_{ti}=\mathrm{softmax}_i(s_t^\top W h_i)$，再将 $\sum_i\alpha_{ti}h_i$ 与 $s_t$ 拼接，投影后预测词项\cite{luong}。译文中的不同位置因而可以读取不同的德语片段。
+
+\subsection{优化目标}
+
+训练时输入参考译文的已知前缀，对每个有效目标子词及结束符计算交叉熵，跳过填充位置。设一批的有效位置集合为 $\mathcal I$，则
+\begin{equation}
+    \mathcal L=-\frac{1}{|\mathcal I|}\sum_{(b,t)\in\mathcal I}
+        \log p_\theta(y_{b,t}\mid y_{b,<t},x_b).
+\end{equation}
+验证损失使用同一口径。翻译评分使用模型自己生成的前缀，能反映早期用词对后续译文的影响。
+
+\newpage
+\section{实验方法}
+\subsection{数据处理}
+
+沿用 Multi30k 官方 train、val、test 的原始样本顺序，分别为 29,000、1,014 和 1,000 对德英句子\cite{multi}。下载后按固定修订逐文件核验 Git 对象指纹。只将训练对的两种语言交给 SentencePiece BPE 学习 1,536 个词项\cite{sp}，保留大小写、标点并加入句界。训练英文共 540,553 个正文子词，加上每句结束符后，每轮共有 569,553 个监督位置。
+
+每轮先按种子和轮次打乱索引，再在局部窗口按长句分组以减少填充，随后打乱批次顺序。七组共用每一轮的样本顺序。所有模型使用独立的德语、英语嵌入表，英文嵌入与输出分类器共享权重。
+
+\subsection{模型实现}
+
+R0 的编码与解码各用一层 128 维 GRU，嵌入宽度为 64。R1 加入全局乘性注意力。R2 将编码器拆成正、逆向各 64 维，只反转有效前缀，再拼接同一源位置的两向特征\cite{bahdanau}。三者的解码器均为单向。
+
+T0 从线性投影开始实现多头注意力。四个头各有 16 维，在 $\mathrm{softmax}(QK^\top/\sqrt{16})V$ 前屏蔽源填充或未来目标位置。编码器和解码器各两层，使用正弦位置编码、128 维 ReLU 前馈层和残差连接。解码器另有读取源序列的交叉注意力\cite{vaswani}。T0 在每个子层相加后归一化，T1 把归一化移到子层输入，并在堆栈末端归一化\cite{xiong}。下列代码展示多头模块中的掩码计算。
+
+\begin{lstlisting}[language=Python]
+logits = torch.matmul(q, k.transpose(-1, -2)) / math.sqrt(DIM // HEADS)
+weights = logits.masked_fill(~allowed, -torch.inf).softmax(-1)
+mixed = torch.matmul(self.drop(weights), v).transpose(1, 2).reshape_as(query)
+\end{lstlisting}
+
+记子层映射为 $F$。T0 的输出为 $\mathrm{LN}(x+F(x))$，T1 的输出为 $x+F(\mathrm{LN}(x))$。两者采用相同的注意力头数、深度和前馈宽度。实现检查中，改变未来目标词后，较早位置的 logits 逐元素一致。给源句追加填充后，译文 logits 在数值容差内一致，注意力在填充列上的权重为零。
+
+\textbf{训练与选模。} 批量 128，训练 8 轮，dropout 为 0.1，Adam 的 $(\beta_1,\beta_2)=(0.9,0.98)$，梯度范数裁剪至 1。首轮线性升至峰值学习率 0.002，随后按步数平方根的倒数衰减。R1L 和 T0L 的峰值改为 0.001。每组取验证损失最低的轮次，再按全验证集的贪心 BLEU-4 选家族代表。
+
+\textbf{解码。} 比较贪心、宽度 4 的束搜索及带长度惩罚的宽度 4 束搜索。长度惩罚将累计对数概率除以 $((5+L)/6)^{0.6}$，减轻短句在搜索中的长度优势\cite{wu}。遇结束符停下，最多生成 64 个子词。选定模型和解码策略后才打开测试内容。
+
+\newpage
+\section{实验结果与分析}
+\subsection{定量结果}
+
+七组共完成 56 轮，纯训练时间合计 40.25 分钟，各自最低验证损失均出现在第 8 轮。表~\ref{tab:val} 的验证 BLEU-4 均采用贪心。两基线的参数量相差 10,176 个（2.86\%），T0 训练多用 90.6 秒，验证 BLEU-4 从 R0 的 7.36 提升至 24.94。
+
+\begin{table}[H]
+    \centering
+    \caption{相同训练预算下的七组验证结果}
+    \label{tab:val}
+    \begin{tabular}{llrrrr}
+        \toprule
+        配置 & 结构或改动 & 参数量 & 训练秒数 & 验证损失 & BLEU-4 \\
+        \midrule
+R0 & 单向 GRU，末状态 & 355,392 & 283.5 & 3.214 & 7.36 \\
+R1 & 单向 GRU，注意力 & 379,968 & 327.4 & 2.774 & 20.20 \\
+R2 & 双向 GRU，注意力 & 355,392 & 329.8 & 3.262 & 9.69 \\
+R1L & R1，低学习率 & 379,968 & 334.5 & 3.617 & 6.49 \\
+T0 & Post-LN & 365,568 & 374.1 & 2.286 & 24.94 \\
+T1 & Pre-LN & 365,824 & 406.0 & 2.332 & 23.67 \\
+T0L & T0，低学习率 & 365,568 & 359.8 & 2.634 & 20.14 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+R1 的注意力使验证 BLEU-4 达到 20.20。R2 的双向编码将分数降至 9.69。其每个方向的宽度由 128 缩到 64，参数量也随之下降。T1 的 Pre-LN 得分比 T0 低 1.27。减半峰值学习率在这 8 轮内也降低了两类模型的分数，尤其是 R1L，其验证损失从 R1 的 2.774 升至 3.617。
+
+\begin{table}[H]
+    \centering
+    \caption{冻结系统在同一批 1,000 条测试句上的翻译质量}
+    \label{tab:test}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        系统与解码 & BLEU-1 & BLEU-2 & BLEU-4 & ROUGE-L & BERTScore F1 \\
+        \midrule
+R0，贪心 & 37.62 & 20.43 & 7.48 & 0.3673 & 0.6559 \\
+T0，贪心 & 57.75 & 42.71 & 24.56 & 0.5836 & 0.7355 \\
+R1，束搜索+长度惩罚 & 53.08 & 38.43 & 22.03 & 0.5359 & 0.7203 \\
+T0，束搜索+长度惩罚 & 57.41 & 43.10 & 25.41 & 0.5975 & 0.7604 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+BLEU 按区分大小写的 13a 分词计算，使用指数平滑。三个语料分数分别等权累积到 1、2、4 元组，量纲为 0--100。ROUGE-L 使用相同分词，取逐句最长公共子序列 F1 的均值。
+
+英文 BERTScore 使用 \nolinkurl{microsoft/deberta-large-mnli} 和库的默认第 18 层、慢速分词器，IDF 与基线重标定均关闭。表中报告逐句 F1 的算术平均\cite{bert}。
+
+采用束搜索后，T0 的测试 BLEU-1 从 57.75 微降至 57.41，BLEU-4 却从 24.56 升到 25.41，ROUGE-L 也从 0.5836 升到 0.5975。这个变化在较长词组的匹配上更明显。
+
+\newpage
+\subsection{可视化分析}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{results/figures/loss.pdf}
+    \caption{每个配置的逐子词损失。实线为在线训练，虚线为轮末验证。}
+    \label{fig:loss}
+\end{figure}
+
+图~\ref{fig:loss} 中，R0 与 R1 首轮验证损失十分接近（5.05 与 5.03），到第 8 轮分别为 3.21 和 2.77。注意力的收益主要在后续训练中拉开。T0 第 2 轮已降至 3.07，低于 R0 的第 8 轮。所有配置到末轮仍在下降，更长训练下的排名尚待检验。训练曲线在启用 dropout 且不断更新参数时计量，验证曲线来自该轮结束后的固定模型。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{results/figures/gradient_decoding.pdf}
+    \caption{左图为各轮 RNN 批次裁剪前梯度范数的第 95 百分位，虚线为阈值 1。右图是验证集解码对照。}
+    \label{fig:grad}
+\end{figure}
+
+R0 的梯度范数第 95 百分位由首轮 0.80 变为末轮 0.87，R1 从 0.73 变为 0.63。两者末轮超过裁剪阈值的批次约占 1.8\% 和 0.4\%。R1 同时有更低的验证损失，梯度曲线可以描述训练状态，但单靠这两个统计量无法把质量差异归因于梯度裁剪。
+
+在相同权重上，R1 的验证 BLEU-4 随贪心、普通束搜索、带长度惩罚束搜索依次为 20.20、21.18、21.26。T0 对应为 24.94、25.53、25.92。扩大搜索的收益在两类模型上均可观察到，长度惩罚的额外收益大小取决于模型。
+
+\newpage
+\textbf{词语对齐与生成。} 预先固定第 0 号测试句。德语原文为“Ein Mann mit einem orangefarbenen Hut, der etwas anstarrt.”，官方英文参考为“A man in an orange hat starring at something.”。图~\ref{fig:attention} 给两个模型相同的参考前缀，以便逐行比较。横轴是德文，纵轴是英文。源词内部的子词权重相加，目标词内部取平均，去掉句界后对每行重新归一化。T0 取最后一个解码层四个交叉注意力头的平均。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.97\textwidth]{results/figures/attention.pdf}
+    \caption{同一参考前缀下的词级注意力。颜色越深，分配到该德语词的权重越高。}
+    \label{fig:attention}
+\end{figure}
+
+预测参考词 \textit{orange} 时，R1 和 T0 在 \textit{orangefarbenen} 上分别分配了 0.95 和 0.83 的权重。自由生成时，R1 却写出 \textit{a gray hat}。这个个案说明，对齐到颜色词与正确选出英文颜色是两个可以分开检验的环节。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{results/figures/generation.pdf}
+    \caption{第 0 号测试句的贪心生成。横轴依次为选出的子词，实线与虚线分别给出首选和次选的预测概率。}
+    \label{fig:generate}
+\end{figure}
+
+R0 和 T0 都从 \textit{A man} 开始。第五步，R0 在 \textit{blue}（0.15）与 \textit{black}（0.14）之间选了前者，继而写成 \textit{a blue shirt}。T0 选择 \textit{orange}（0.91），下一步选择 \textit{hat}（0.99），最终译为“A man wearing an orange hat is looking at something.”。
+
+\newpage
+\section{讨论}
+
+\textbf{句长改变了两种系统的相对表现。} 按德语空白分词数分组，分别在组内汇总语料 BLEU-4。T0 在前两组领先，在 16 词及以上的 108 句中，R1 的 BLEU-4 为 20.19，T0 为 19.13。该组 T0 的 ROUGE-L 仍较高。词序匹配与最长公共子序列衡量的内容不同，整套测试集上的排名无法直接外推到每个长度区间。
+
+\begin{table}[H]
+    \centering
+    \caption{按德语源句长度分组的测试结果。两系统都采用各自在验证集选定的束搜索。}
+    \label{tab:length}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        源词数 & 句数 & R1 BLEU-4 & T0 BLEU-4 & R1 ROUGE-L & T0 ROUGE-L \\
+        \midrule
+1--10 & 528 & 22.03 & 27.76 & 0.5496 & 0.6219 \\
+11--15 & 364 & 22.71 & 25.66 & 0.5323 & 0.5890 \\
+16 及以上 & 108 & 20.19 & 19.13 & 0.4812 & 0.5065 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+对 1,000 个句对做 2,000 次配对自助重采样，T0 与 R1 的平均逐句 ROUGE-L 差为 0.0616，95\% 百分位区间为 [0.0545, 0.0687]。该区间描述已训练模型对测试句抽样的敏感性。下列两个例子依照逐句 ROUGE-L 差值的最大和最小值选出，以展示不同的错误形态。
+
+\textbf{第 418 句。} 德语原文为“Männer in Cowboyhüten stehen bei einem Rodeo herum.”，参考为“Men in cowboy hats stand around at a rodeo.”。T0 译为“Men in cowboy hats standing around a rodeo.”，保留了 \textit{cowboy hats} 和 \textit{rodeo}。R1 译为“Men in mowboy suits are standing in front of a rope.”，把帽子换成了服装，还引入了原句没有的绳子。
+
+\textbf{第 657 句。} 原文描述戴太阳镜的男子操作工程车、把碎石卸到地面。参考为“A man with sunglasses is operating a construction automobile and releasing gravel on to the ground.”。R1 译为“A man with sunglasses, a wooks and pulls on the ground.”，保留了 \textit{on the ground}。T0 译为“A man wearing sunglasses is pulling a breststle with a bill.”，丢失了工程车和碎石。两者都生成了异常的英文词形，R1 在这句获得的词序重叠优势只覆盖了部分语义。
+
+\textbf{质量与时间。} 以同一批测试句计，R1 和 T0 在优选束搜索下分别用时 3.37 秒和 23.03 秒。GRU 逐步复用隐藏状态，当前 Transformer 实现每步重新计算整个目标前缀。复用键值缓存是检验这项速度差的具体后续对照。训练仅采用一个种子与每句一个英文参考，近义改写及跨种子的波动都影响分数的解释。
+
+\newpage
+\section{实验总结}
+
+在共同的八轮预算与 2.86\% 的基线参数差下，自建 Post-LN Transformer 的贪心测试 BLEU-4 为 24.56，固定向量 GRU 为 7.48。为 GRU 加入注意力后，贪心验证 BLEU-4 提高了 12.83 点。R1 也比 R0 多 24,576 个参数，这一结构及其额外容量共同构成了该对照。
+
+验证集为两个家族都选择了宽度 4、长度惩罚 0.6 的束搜索。T0 在全测试集取得最高 BLEU-4（25.41）与 BERTScore F1（0.7604），R1 对应为 22.03 与 0.7203。长句分组和具体译例揭示了总体均值遗漏的差异。进一步提高质量时，可围绕低频复合词的拆分、异常子词重复和长句漏译建立针对性的对照。
+
+\begin{thebibliography}{9}
+
+\bibitem{multi}
+Elliott D, Frank S, Sima'an K, Specia L.
+\href{https://aclanthology.org/W16-3210/}{Multi30K: Multilingual English-German Image Descriptions}. 5th Workshop on Vision and Language, 2016.
+
+\bibitem{sp}
+Kudo T, Richardson J.
+\href{https://aclanthology.org/D18-2012/}{SentencePiece: A Simple and Language Independent Subword Tokenizer and Detokenizer for Neural Text Processing}. EMNLP System Demonstrations, 2018.
+
+\bibitem{bahdanau}
+Bahdanau D, Cho K, Bengio Y.
+\href{https://arxiv.org/abs/1409.0473}{Neural Machine Translation by Jointly Learning to Align and Translate}. ICLR, 2015.
+
+\bibitem{luong}
+Luong M T, Pham H, Manning C D.
+\href{https://aclanthology.org/D15-1166/}{Effective Approaches to Attention-based Neural Machine Translation}. EMNLP, 2015.
+
+\bibitem{vaswani}
+Vaswani A, Shazeer N, Parmar N, et al.
+\href{https://arxiv.org/abs/1706.03762}{Attention Is All You Need}. NeurIPS, 2017.
+
+\bibitem{xiong}
+Xiong R, Yang Y, He D, et al.
+\href{https://proceedings.mlr.press/v119/xiong20b.html}{On Layer Normalization in the Transformer Architecture}. ICML, 2020.
+
+\bibitem{wu}
+Wu Y, Schuster M, Chen Z, et al.
+\href{https://arxiv.org/abs/1609.08144}{Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation}. arXiv:1609.08144, 2016.
+
+\bibitem{bert}
+Zhang T, Kishore V, Wu F, Weinberger K Q, Artzi Y.
+\href{https://openreview.net/forum?id=SkeHuCVFDr}{BERTScore: Evaluating Text Generation with BERT}. ICLR, 2020.
+
+\end{thebibliography}
+\end{document}

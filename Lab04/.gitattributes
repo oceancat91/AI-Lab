@@ -5,7 +5,7 @@
 *.json -text
 *.csv -text
 *.jsonl -text
-*.tex -text
+*.tex -text whitespace=cr-at-eol,blank-at-eol,space-before-tab
 实验报告模板.tex -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 *.pdf binary
 *.png binary

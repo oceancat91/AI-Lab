@@ -4,8 +4,7 @@
 
 ## 目录结构
 
-三个实验采用同一形态：实验级文档（`AGENTS.md`、`WORKFLOW.md`、要求 PDF）在实验目录下，
-**代码与数据放在实验目录内的代码子目录中，脚本必须在代码子目录内运行**（内部使用相对路径）。
+每个实验目录都有工作流程、执行规范和运行说明。Lab01–03 的脚本从各自的代码子目录运行。Lab04 按课程归档格式组织，从 `Lab04/` 运行 `code/` 内的脚本。
 
 ```
 Lab01/                            实验一（文本分类）
@@ -21,6 +20,11 @@ Lab03/                            作业三（CIFAR-10 图像分类）
 ├── AGENTS.md · WORKFLOW.md       实验级文档
 ├── 当代人工智能作业三.pdf
 └── lab3-image-classification/    代码、产物、报告
+
+Lab04/                            作业四（Seq2Seq 德译英）
+├── AGENTS.md · WORKFLOW.md       实验级文档
+├── code/ · results/              训练、生成、评分与实测记录
+└── report.tex · report.pdf       按课程 LaTeX 模板编译的报告
 ```
 
 各实验相互独立，均自带环境定义与运行说明。
@@ -148,3 +152,11 @@ C（残差 CNN，无增强）81.84%、D（残差 CNN，裁剪与翻转）85.72%�
 所有样本按官方标签计分，原始指标见[测试记录](Lab03/lab3-image-classification/results/logs/test_metrics.json)。
 这些结果来自单次种子与划分；残差网络参数量为 75,786，普通 CNN 为 72,954，比较需同时考虑参数量差异。
 下载数据与模型检查点保存在本地忽略目录中。课程提交渠道见[工作流程](Lab03/WORKFLOW.md)。
+
+---
+
+## Lab04 · Seq2Seq 德译英
+
+在 Multi30k 原始划分上比较参数量接近的 GRU 与自建 Transformer。七组训练覆盖乘性注意力、双向编码、LayerNorm 位置和学习率对照。验证集确定解码策略，测试集统一计算 BLEU-1/2/4、ROUGE-L 和 DeBERTa BERTScore。
+
+[报告 PDF](Lab04/report.pdf) · [代码与运行说明](Lab04/README.md) · [工作流程](Lab04/WORKFLOW.md) · [执行规范](Lab04/AGENTS.md) · [测试结果](Lab04/results/test.json)

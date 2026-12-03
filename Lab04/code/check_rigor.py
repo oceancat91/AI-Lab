@@ -79,15 +79,23 @@ def gate(stage):
         assert analysis['example_index'] == 0 and len(analysis['figures']) >= 3
         assert all(digest(RESULTS/'figures'/name) == checksum for name, checksum in analysis['figures'].items())
     elif stage == 8:
+        import re
         from pypdf import PdfReader
-        assert 1 <= len(PdfReader('report.pdf').pages) <= 8
+        pdf = PdfReader('report.pdf')
+        assert 1 <= len(pdf.pages) <= 8
         template = Path('实验报告模板.tex').read_text(encoding='utf-8')
         tex = Path('report.tex').read_text(encoding='utf-8')
         assert tex.split(r'\begin{document}')[0] == template.split(r'\begin{document}')[0]
-        import re
         assert re.findall(r'\\section\{([^}]+)\}', tex) == re.findall(r'\\section\{([^}]+)\}', template)
+        extracted = re.sub(r'\s+', '', ''.join(page.extract_text() for page in pdf.pages))
+        for system in read(RESULTS / 'test.json')['systems'].values():
+            for metric in ('bleu1', 'bleu2', 'bleu4', 'rougeL', 'bert_f1'):
+                number = format(system[metric], '.2f' if metric.startswith('bleu') else '.4f')
+                assert number in extracted, f'Missing {metric} value {number} in compiled report'
         review = read(RESULTS / 'report_review.json')
-        assert review['pdf_sha256'] == digest('report.pdf') and review['pages_reviewed'] == list(range(1, len(PdfReader('report.pdf').pages) + 1))
+        assert review['pdf_sha256'] == digest('report.pdf')
+        assert review['pages_reviewed'] == list(range(1, len(pdf.pages) + 1))
+        assert all(digest(name) == expected for name, expected in review['sources_sha256'].items())
 
 
 def run(stage):

@@ -1,0 +1,58 @@
+{
+  "count": 1000,
+  "selection_sha256": "ced791ff5e122727ef6dff59056584a3436134b8fcd7470c2670d55322d17cab",
+  "bert_score": {
+    "model_type": "microsoft/deberta-large-mnli",
+    "revision": "7296194b9009373def4f7c5dad292651e4b5cf4e",
+    "num_layers": 18,
+    "signature": "microsoft/deberta-large-mnli_L18_no-idf_version=0.3.12(hug_trans=4.46.3)",
+    "library": "0.3.13",
+    "lang": "en",
+    "idf": false,
+    "rescale_with_baseline": false,
+    "use_fast_tokenizer": false,
+    "seconds": 295.1957947999981
+  },
+  "systems": {
+    "R0/greedy": {
+      "bleu1": 37.62145217137269,
+      "bleu2": 20.433697826258246,
+      "bleu4": 7.483025265166701,
+      "rougeL": 0.3673305995012884,
+      "decode_seconds": 0.7850523999986763,
+      "eos_fraction": 1.0,
+      "bert_f1": 0.6559079592227935,
+      "predictions_sha256": "ecb9e0b6e3aea36d4afa64b00af5a4216b8cfa16be2bd9ea122b384864ae6a28"
+    },
+    "T0/greedy": {
+      "bleu1": 57.74632220826259,
+      "bleu2": 42.71123919344668,
+      "bleu4": 24.56429275938386,
+      "rougeL": 0.5836054920621098,
+      "decode_seconds": 4.7986660999995365,
+      "eos_fraction": 0.998,
+      "bert_f1": 0.7355029630959034,
+      "predictions_sha256": "d4fd0116aae2cc5f14fc6880141ae3646767ddfeaa98e99375f40c2f1333712e"
+    },
+    "R1/beam4_lp": {
+      "bleu1": 53.08340195375888,
+      "bleu2": 38.42603074548722,
+      "bleu4": 22.02654723450603,
+      "rougeL": 0.5358867291828766,
+      "decode_seconds": 3.3736650999999256,
+      "eos_fraction": 1.0,
+      "bert_f1": 0.7203422800302506,
+      "predictions_sha256": "7ab32d72bfb1185320596e55563bc7281fbc5489bf9f40ea94055255e722bd81"
+    },
+    "T0/beam4_lp": {
+      "bleu1": 57.41107744745946,
+      "bleu2": 43.10082321359756,
+      "bleu4": 25.413866132056146,
+      "rougeL": 0.5974691040627553,
+      "decode_seconds": 23.029515899997932,
+      "eos_fraction": 0.999,
+      "bert_f1": 0.7604232917428017,
+      "predictions_sha256": "beb335ceab2c7ce2b56202364dffdd3a1b32fac97a096df2c417f84ec928268d"
+    }
+  }
+}
