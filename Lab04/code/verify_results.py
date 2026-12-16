@@ -9,14 +9,12 @@ from fetch import DATA_FILES, obtain
 from generate import lexical
 
 
-def verify(with_bert):
-    obtain('datasets/bentrevett/multi30k', DATA_REV, DATA, DATA_FILES)
-    refs = [target for _, target in raw_pairs('test')]
+def verify_round(directory, refs, with_bert):
     reference_hashes = [sha256(r.encode('utf-8')).hexdigest() for r in refs]
-    systems = read(RESULTS / 'test.json')['systems']
+    systems = read(directory / 'test.json')['systems']
     candidates, stored_f1s = [], []
     for key, expected in systems.items():
-        path = RESULTS / 'predictions' / (key.replace('/', '_') + '.csv')
+        path = directory / 'predictions' / (key.replace('/', '_') + '.csv')
         with path.open(encoding='utf-8', newline='') as f:
             rows = list(csv.DictReader(f))
         assert [int(r['index']) for r in rows] == list(range(len(refs)))
@@ -38,6 +36,14 @@ def verify(with_bert):
         error = max(abs(a-b) for a,b in zip(f1, stored_f1s, strict=True))
         assert error < 2e-5, error
         print(f'Independent BERTScore replay: maximum F1 deviation {error:.8f}', flush=True)
+
+
+def verify(with_bert):
+    obtain('datasets/bentrevett/multi30k', DATA_REV, DATA, DATA_FILES)
+    refs = [target for _, target in raw_pairs('test')]
+    verify_round(RESULTS, refs, with_bert)
+    if (RESULTS / 'optimization' / 'test.json').exists():
+        verify_round(RESULTS / 'optimization', refs, with_bert)
 
 
 if __name__ == '__main__':

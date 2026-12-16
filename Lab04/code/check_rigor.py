@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 from config import (BACKBONE, DATA_REV, DECODERS, EPOCHS, RESULTS, RUNS, SEED, TRAIN_SOURCES,
-                    VOCAB, digest, read, save)
+                    VOCAB, digest, read)
 
 TEMPLATE = '5da4581bc9b5622b4f897f097ebab20c6095f4afdf566a754fc46560577fff9e'
 HANDOUT = 'adbb70f56959f747032044dd70850a85993835cc752401ccbc24b8064bbe64c7'
@@ -13,11 +13,14 @@ HANDOUT = 'adbb70f56959f747032044dd70850a85993835cc752401ccbc24b8064bbe64c7'
 
 def gate(stage):
     if stage == 0:
-        assert digest('实验报告模板.tex') == TEMPLATE
-        handout = Path('当代人工智能作业四.pdf')
-        if handout.exists():
-            assert digest(handout) == HANDOUT
-        assert all(Path(p).is_file() for p in ['WORKFLOW.md', 'AGENTS.md', 'environment.yml'])
+        assert all(Path(p).is_file() for p in ['README.md', 'requirements.txt', 'report.pdf'])
+        # The four-item submission has no TeX or repository administration files.
+        if Path('code/pack.py').is_file() or Path('WORKFLOW.md').is_file():
+            assert digest('实验报告模板.tex') == TEMPLATE
+            handout = Path('当代人工智能作业四.pdf')
+            if handout.exists():
+                assert digest(handout) == HANDOUT
+            assert all(Path(p).is_file() for p in ['WORKFLOW.md', 'AGENTS.md', 'environment.yml'])
         env = read(RESULTS / 'environment.json')
         assert env['packages']['bert-score'] == '0.3.13' and env['device'] == 'cpu'
     elif stage == 1:
@@ -81,17 +84,31 @@ def gate(stage):
     elif stage == 8:
         import re
         from pypdf import PdfReader
+        from audit_optimization import check_analysis, check_selection, check_test
+        check_selection()
+        check_test()
+        check_analysis()
         pdf = PdfReader('report.pdf')
         assert 1 <= len(pdf.pages) <= 8
-        template = Path('实验报告模板.tex').read_text(encoding='utf-8')
-        tex = Path('report.tex').read_text(encoding='utf-8')
-        assert tex.split(r'\begin{document}')[0] == template.split(r'\begin{document}')[0]
-        assert re.findall(r'\\section\{([^}]+)\}', tex) == re.findall(r'\\section\{([^}]+)\}', template)
         extracted = re.sub(r'\s+', '', ''.join(page.extract_text() for page in pdf.pages))
-        for system in read(RESULTS / 'test.json')['systems'].values():
+        systems = list(read(RESULTS / 'test.json')['systems'].values())
+        systems.extend(read(RESULTS / 'optimization' / 'test.json')['systems'].values())
+        for system in systems:
+            values = []
             for metric in ('bleu1', 'bleu2', 'bleu4', 'rougeL', 'bert_f1'):
                 number = format(system[metric], '.2f' if metric.startswith('bleu') else '.4f')
                 assert number in extracted, f'Missing {metric} value {number} in compiled report'
+                values.append(number)
+            assert ''.join(values) in extracted, f'Missing complete score row: {values}'
+        if not Path('code/pack.py').exists():
+            print('Checked the delivered PDF and results. TeX source review is available in the repository.')
+            return
+        template = Path('实验报告模板.tex').read_bytes()
+        tex = Path('report.tex').read_bytes()
+        assert tex.split(rb'\begin{document}')[0] == template.split(rb'\begin{document}')[0]
+        for level in (b'section', b'subsection'):
+            pattern = rb'\\' + level + rb'\{([^}]+)\}'
+            assert re.findall(pattern, tex) == re.findall(pattern, template)
         review = read(RESULTS / 'report_review.json')
         assert review['pdf_sha256'] == digest('report.pdf')
         assert review['pages_reviewed'] == list(range(1, len(pdf.pages) + 1))

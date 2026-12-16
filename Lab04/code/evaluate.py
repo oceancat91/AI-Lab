@@ -39,25 +39,46 @@ def evaluate():
     setup()
     selection = read(RESULTS / 'selection.json')
     systems = list(dict.fromkeys(selection['base_systems'] + [f'{v["run"]}/{v["decoder"]}' for v in selection['winners'].values()]))
-    test = Corpus('test')
-    references = [target for _, target in test.pairs]
-    all_rows, summary = {}, {}
+    jobs = {}
     for system in systems:
         key, method = system.split('/')
-        model = load_best(key)
+        jobs[system] = (load_best(key), method)
+    score_systems(jobs, RESULTS)
+    check(6)
+
+
+def score_systems(jobs, directory):
+    """Use the same references, lexical scoring and default DeBERTa call in both rounds."""
+    from cached import CachedTransformer
+
+    test = Corpus('test')
+    systems = list(jobs)
+    references = [target for _, target in test.pairs]
+    all_rows, summary = {}, {}
+    for system, (model, method) in jobs.items():
         start = time.perf_counter()
         rows = translate(model, test, method)
         seconds = time.perf_counter() - start
+        timing = dict(decode_seconds=seconds)
+        if isinstance(model, CachedTransformer):
+            start = time.perf_counter()
+            original = translate(model.model, test, method)
+            original_seconds = time.perf_counter() - start
+            different = sum(a != b for a, b in zip(original, rows, strict=True))
+            timing.update(cache_differences=different, cached_seconds=seconds, original_seconds=original_seconds)
+            if different:
+                rows = original
+                timing['decode_seconds'] = original_seconds
         lexical_scores, rouge = lexical([row['text'] for row in rows], references)
         all_rows[system] = [dict(index=row['index'], reference_sha256=sha256(ref.encode('utf-8')).hexdigest(),
                              prediction=row['text'], generated_subwords=len(row['tokens']), eos=int(row['eos']),
                              rougeL=r) for row, ref, r in zip(rows, references, rouge, strict=True)]
-        summary[system] = dict(**lexical_scores, decode_seconds=seconds, eos_fraction=sum(row['eos'] for row in rows)/len(rows))
+        summary[system] = dict(**lexical_scores, **timing, eos_fraction=sum(row['eos'] for row in rows)/len(rows))
         print(f'Generated {len(rows)} outputs for {system}', flush=True)
     hypotheses = [row['prediction'] for system in systems for row in all_rows[system]]
     f1s, info = semantic(hypotheses, references * len(systems))
     n = len(references)
-    folder = RESULTS / 'predictions'
+    folder = directory / 'predictions'
     folder.mkdir(parents=True, exist_ok=True)
     for i, system in enumerate(systems):
         rows = all_rows[system]
@@ -72,9 +93,8 @@ def evaluate():
             writer.writerows(rows)
         os.replace(path.with_suffix('.partial'), path)
         summary[system].update(bert_f1=sum(scores) / n, predictions_sha256=digest(path))
-    save(RESULTS / 'test.json', dict(count=n, selection_sha256=digest(RESULTS / 'selection.json'),
+    save(directory / 'test.json', dict(count=n, selection_sha256=digest(directory / 'selection.json'),
          bert_score=info, systems=summary))
-    check(6)
 
 
 if __name__ == '__main__':

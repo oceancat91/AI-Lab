@@ -75,8 +75,9 @@ def lexical(hypotheses, references):
 
 def translate(model, corpus, decoder):
     predictions = []
+    settings = DECODERS[decoder] if isinstance(decoder, str) else decoder
     for ids, src, _ in corpus.batches(size=40):
-        items = search(model, src, *DECODERS[decoder])
+        items = search(model, src, *settings)
         predictions.extend(dict(index=i, text=corpus.sp.decode(tokens), tokens=tokens, eos=done)
                            for i, (tokens, done) in zip(ids, items, strict=True))
     assert [p['index'] for p in predictions] == list(range(len(corpus.pairs)))

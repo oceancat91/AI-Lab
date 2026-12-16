@@ -1,61 +1,63 @@
 # Lab04 · Multi30k 德译英
 
-在相同预算下比较 GRU 和自建 Transformer。实验使用 Multi30k 官方的 29,000 / 1,014 / 1,000 对训练、验证、测试句子。七个训练配置比较注意力、双向编码、LayerNorm 位置与学习率，两个家族再比较三种解码方案。
+本实验用固定向量 GRU、带注意力的 GRU 和自建 Transformer 翻译德语图像描述。第一轮保留全部七组 8 轮对照。第二轮从相同的第 8 轮状态出发，研究训练时长、标签平滑和解码长度惩罚，另用三种随机种子和两种词表检验结果的敏感性。完整的训练记录、验证选择和逐句预测可在仓库查看。
 
-[实验报告](report.pdf) · [LaTeX 源文件](report.tex) · [工作流程](WORKFLOW.md) · [实验规范](AGENTS.md)
+[实验报告](report.pdf) · [实验仓库](https://github.com/oceancat91/AI-Lab/tree/main/Lab04) · [首轮记录](https://github.com/oceancat91/AI-Lab/tree/main/Lab04/results) · [第二轮记录](https://github.com/oceancat91/AI-Lab/tree/main/Lab04/results/optimization)
 
-本次共训练 56 轮。原始测试集上的优选 Transformer 得到 BLEU-4 25.41、ROUGE-L 0.5975、BERTScore F1 0.7604。带注意力的 GRU 分别为 22.03、0.5359 和 0.7203。完整对照和逐句分析见报告第 3–6 页。
+## 安装
 
-## 查看与复核实测结果
+从含有 `code/` 的目录运行所有命令。实测环境为 Windows、Python 3.11、CPU 版 PyTorch 2.5.1（FP32），每个计算进程使用 4 个线程。`requirements.txt` 列出 Python 包版本。以下命令使用这些包在 conda 中的名称。
 
-所有命令从本目录运行。Windows 上的实验使用 Python 3.11、CPU 版 PyTorch 2.5.1，Python 依赖由 conda 管理。
-
-```powershell
-conda env create -f environment.yml
+```shell
+conda create -n lab4-seq2seq --override-channels -c pytorch -c conda-forge python=3.11 pytorch::pytorch=2.5.1=py3.11_cpu_0 pytorch::cpuonly numpy=1.26.4 sentencepiece=0.2.3 sacrebleu=2.5.1 transformers=4.46.3 huggingface_hub=0.36.0 bert_score=0.3.13 matplotlib-base=3.11.2 requests=2.34.2 pypdf=7.2.0
 conda activate lab4-seq2seq
-python code/check_rigor.py --stage 8
+```
+
+从 GitHub 克隆的版本还可用 `conda env create -f environment.yml` 创建环境。同平台可用 `conda create -n lab4-seq2seq --file environment-lock.txt` 安装锁定的构建。
+
+## 从提交包复现
+
+解压后直接执行以下命令，按顺序完成两轮训练、验证选模、测试和绘图。
+
+```shell
+python code/run.py --optimize
+```
+
+首次运行会下载固定版本的 [Multi30k](https://huggingface.co/datasets/bentrevett/multi30k) 和约 1.63 GB 的 [DeBERTa 权重](https://huggingface.co/microsoft/deberta-large-mnli)。原始数据、分词器和模型写入 `cache/`，指标和图表写入 `results/`。完整运行包含多次从头训练和语义评分。可先执行以下两条命令，分别做快速检查和继续训练。
+
+```shell
+python code/run.py --through 2
+python code/run.py --start 3 --optimize
+```
+
+仓库中已保存首轮及第二轮结果。要在独立目录从头复现，在仓库的 Lab04 目录执行 `python code/run.py --fresh --optimize`。终端会打印新建的 `tmp/lab4-repro-*/` 目录，后续恢复和复核命令从该目录运行。省去 `--optimize` 可单独复现首轮。
+
+## 阶段与恢复
+
+- 阶段 0–2 记录软件环境，核对官方原始划分，训练联合 BPE，检查参数量、掩码、因果关系、解码停止和指标计算。官方训练、验证、测试样本数依次为 29,000、1,014、1,000。
+- 阶段 3–4 训练 R0，随后训练 R1、R2、R1L、T0、T1、T0L。中断后使用 `python code/run.py --start 3 --optimize` 或 `--start 4`。脚本核对已有检查点、代码和数据指纹，从最近完成的轮次恢复。
+- 阶段 5 先按验证 NLL 选轮，再比较七组贪心验证 BLEU-4，分别为两个家族选择解码方式。启用第二轮时，脚本接着训练新增对照并独立冻结验证选择。若已有 `results/selection.json`，使用 `python code/run.py --start 6 --optimize` 恢复第二轮训练、验证和后续评测。
+- 阶段 6 依据冻结记录生成测试译文。BLEU-1/2/4 使用 SacreBLEU 的 13a 分词、区分大小写和指数平滑。ROUGE-L 按同一分词计算逐句最长公共子序列 F1 后取平均。BERTScore 调用 `bert_score.score`，指定英文和 `microsoft/deberta-large-mnli`，使用默认第 18 层和默认评分设置，取逐句 F1 均值。
+- 阶段 7 生成首轮损失、梯度、解码、注意力与逐词轨迹。第二轮生成延长训练的曲线、配对自助区间、分组结果及相同译例的前后对照。两轮测试已经完成时可用 `python code/run.py --start 7 --optimize` 恢复分析。
+
+## 第二轮对照
+
+`code/experiments.py` 从第 8 轮的权重、Adam 状态和随机状态分别恢复 R1 与 T0。普通续训和标签平滑 0.1 各至多 20 轮，连续 3 轮验证 NLL 未刷新最低值则停止。训练日志中的 `nll` 始终为未平滑损失，平滑分支的实际训练目标另记为 `objective`。三种子实验固定批次顺序，改变初始化和 dropout 随机流。2,048 项 BPE 与主词表使用相同的训练句对与样本分组。额外种子和词表仅作对照。
+
+`code/optimize.py` 对原版、普通续训和平滑续训分别比较宽度 4、长度惩罚系数 0.6 和 1.0，按验证 BLEU-4 为每族选一组。`code/cached.py` 在保留原始全前缀解码的同时实现增量键值缓存。它检查重复与重排父束、验证全部子词和停止状态，再对两种实现预热并交错计时。若新候选出现差异，质量评估采用原解码结果。
+
+原实验的两类训练任务按配置并发，复现入口默认串行运行，耗时会随硬件和同时运行的进程变化。每组的训练量、随机状态与评分标准均可从记录核对。
+
+## 复核结果
+
+从仓库 Lab04 目录执行以下命令，或在完成两轮复现后运行前两条。第一条离线核对两轮训练和评分文件。第二条获取官方参考，复算全部词面分数及记录的 BERTScore 均值。追加 `--semantic` 会重新加载指定骨干、逐条复算语义分数。
+
+```shell
+python code/audit_optimization.py --stage 7
 python code/verify_results.py
+python code/check_rigor.py --stage 8
 ```
 
-同平台可用 `conda create -n lab4-seq2seq --file environment-lock.txt` 精确安装实测构建。`requirements.txt` 列出相应 Python 包版本。阶段 8 检查可离线核对训练记录、模型选择、预测文件、图表和报告。第二个脚本获取固定修订的官方数据，按原序核对每条英文参考的摘要，重新计算三种 BLEU、ROUGE-L 及已保存的逐句 BERTScore F1 均值。需要重新运行指定语义评分模型时执行：
-
-```powershell
-python code/verify_results.py --semantic
-```
-
-## 从头训练、选模、测试与作图
-
-```powershell
-python code/run.py --fresh --through 7
-```
-
-脚本会在 `tmp/lab4-repro-*/` 建立独立实验目录，按阶段 0–7 顺序执行。首次运行需要下载公开数据和约 1.63 GB 的指定评分权重。日志实时输出轮次、损失和耗时。正式训练每组 8 轮，每轮覆盖全部 29,000 对句子。一次完整运行包含 56 轮翻译训练、验证解码、全测试集推理、语义评分和绘图。报告使用原模板，首次编译还需要取得 TeX 资源。
-
-| 阶段 | 主要入口 | 记录 |
-| --- | --- | --- |
-| 0–2 | `environment.py`、`data.py`、`test_invariants.py` | 运行环境、原始指纹、子词训练来源、掩码与生成检查 |
-| 3–4 | `train.py` | 七组逐轮训练与验证损失、时间、裁剪前梯度和参数量 |
-| 5 | `generate.py` | 全验证集排名、三种解码设置、冻结的模型及检查点指纹 |
-| 6 | `evaluate.py` | 测试集五项指标、每条预测与参考摘要、DeBERTa 配置与版本 |
-| 7 | `analyze.py` | 损失、梯度、解码对照、注意力及生成轨迹，分层结果与译例 |
-
-从中断的独立实验目录可执行 `python code/run.py --start N --through 7`，其中 N 为中断阶段。例如，阶段 4 中断使用 `--start 4`。训练脚本校验代码、分词器、已保存的优化器和随机状态，从最近完成的轮次继续。既有测试记录位于仓库的 `results/`，原始数据、分词器、评分骨干和翻译检查点位于忽略的 `cache/`。
-
-## 评分口径和证据
-
-- 基线 R0/T0 使用相同的贪心解码。每个家族的另一项结果来自验证集上确定的模型与解码组合。重复的系统只评一次。[验证选择](results/selection.json) · [测试汇总](results/test.json)
-- BLEU 为 SacreBLEU 的区分大小写语料分数，使用 13a 分词、指数平滑和等权的 1、2、4 阶 n-gram。ROUGE-L 用同一分词计算逐句最长公共子序列 F1 并取平均。BERTScore 使用题面指定模型、英文和默认评分设置，报告逐句 F1 的算术平均。[逐句预测](results/predictions/)
-- 原始训练记录可用于核对表中参数量、最佳轮次、验证损失和耗时。图表从训练日志、冻结模型和真实译文生成。[训练记录](results/runs/) · [图表](results/figures/) · [实例与分层结果](results/analysis.json)
-- 评分环境中发布包的版本是 0.3.13，上游模块内部的版本字符串是 0.3.12。测试记录分别保存已安装版本和库返回的完整签名，默认使用第 18 层。
-
-## 编译与本地归档
-
-使用带 XeTeX 和中文 TeX Live 资源的 Tectonic。在原模板副本上填写正文，模板保留 Fandol 中文字体、TeX Gyre Termes 西文字体、A4 页边距、字号、页眉页脚和七个章节。
-
-```powershell
-python code/compile_report.py
-```
-
-编译文件位于 `tmp/tex/report.pdf`，本目录的 `report.pdf` 是逐页核对过的本实验报告。新训练完成后，应根据新结果更新图表说明与个案分析。对已核对的仓库版本，可执行 `python code/pack.py "tmp/学号_姓名_Seq2Seq.zip"` 在本地归档。
-
-[课程指定数据](https://huggingface.co/datasets/bentrevett/multi30k) · [评分骨干](https://huggingface.co/microsoft/deberta-large-mnli) · [BERTScore 实现](https://github.com/Tiiiger/bert_score)
+- 首轮记录位于 `results/runs/`、`results/selection.json`、`results/test.json`，首轮四张图在 `results/figures/`。
+- 第二轮位于 `results/optimization/`，其中 `runs/` 为逐轮记录，`validation/` 为全部候选，`selection.json` 为验证排名，`speed.json` 为缓存测速，`test.json` 与 `predictions/` 为测试汇总及逐句证据，`analysis.json` 与 `learning.pdf` 为配对对照和训练曲线。
+- 第三条核对已发布报告的六行指标、页数和版本记录。仓库还保留原始模板、已填写的 `report.tex` 和编译入口。安装 Tectonic 后运行 `python code/compile_report.py`，输出位于 `tmp/tex/report.pdf`。本地归档命令为 `python code/pack.py "tmp/学号_姓名_Seq2Seq.zip"`。
