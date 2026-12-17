@@ -41,7 +41,11 @@ python code/run.py --through 2 --optimize
 python code/run.py --start 3 --optimize
 ```
 
-仓库中已保存首轮及第二轮结果。要在独立目录从头复现，在仓库的 Lab04 目录执行 `python code/run.py --fresh --optimize`。终端会打印新建的 `tmp/lab4-repro-*/` 目录，后续恢复和复核命令从该目录运行。省去 `--optimize` 可单独复现首轮。
+## 从 GitHub 仓库复现
+
+仓库已保存两轮结果。完整复现需要课程提供的原版 `实验报告模板.tex`，请将它放在 `Lab04/` 下的 `report.tex` 旁，保持文件内容和换行符不变。脚本会核对模板的 SHA256。精简提交包的运行流程无需模板。
+
+在 `Lab04/` 执行 `python code/run.py --fresh --optimize`。终端会打印新建的 `tmp/lab4-repro-*/` 目录，后续恢复和复核命令从该目录运行。省去 `--optimize` 可单独复现首轮。
 
 ## 阶段与恢复
 
@@ -61,14 +65,20 @@ python code/run.py --start 3 --optimize
 
 ## 复核结果
 
-从仓库 Lab04 目录执行以下命令，或在完成两轮复现后运行前两条。第一条离线核对两轮训练和评分文件。第二条获取官方参考，复算全部词面分数及记录的 BERTScore 均值。追加 `--semantic` 会重新加载指定骨干、逐条复算语义分数。
+从仓库 `Lab04/` 目录运行以下两条命令即可快速复核，无需模板。第一条离线运行四项优化测试。第二条获取官方参考，复算全部词面分数及记录的 BERTScore 均值。追加 `--semantic` 会重新加载指定骨干、逐条复算语义分数。
+
+```shell
+python code/test_optimization.py
+python code/verify_results.py
+```
+
+放入课程原版模板后，可进一步核对两轮训练和评分文件，以及已发布报告的六行指标、页数和版本记录。
 
 ```shell
 python code/audit_optimization.py --stage 7
-python code/verify_results.py
 python code/check_rigor.py --stage 8
 ```
 
 - 首轮记录位于 `results/runs/`、`results/selection.json`、`results/test.json`，首轮四张图在 `results/figures/`。
 - 第二轮位于 `results/optimization/`，其中 `runs/` 为逐轮记录，`validation/` 为全部候选，`selection.json` 为验证排名，`speed.json` 为缓存测速，`test.json` 与 `predictions/` 为测试汇总及逐句证据，`analysis.json` 与 `learning.pdf` 为配对对照和训练曲线。
-- 第三条核对已发布报告的六行指标、页数和版本记录。仓库还保留原始模板、已填写的 `report.tex` 和编译入口。安装 Tectonic 后运行 `python code/compile_report.py`，输出位于 `tmp/tex/report.pdf`。本地归档命令为 `python code/pack.py "tmp/学号_姓名_Seq2Seq.zip"`。
+- 仓库保留[报告源码](report.tex)和[编译入口](code/compile_report.py)。安装 Tectonic 后运行 `python code/compile_report.py`，输出位于 `tmp/tex/report.pdf`。放入课程原版模板后，可用 `python code/pack.py "tmp/学号_姓名_Seq2Seq.zip"` 生成本地归档。

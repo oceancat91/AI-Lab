@@ -23,6 +23,7 @@ Lab03/                            作业三（CIFAR-10 图像分类）
 
 Lab04/                            作业四（Seq2Seq 德译英）
 ├── AGENTS.md · WORKFLOW.md       实验级文档
+├── README.md · environment.yml   运行说明与 conda 环境定义
 ├── code/ · results/              训练、生成、评分与实测记录
 └── report.tex · report.pdf       按课程 LaTeX 模板编译的报告
 ```
@@ -157,6 +158,60 @@ C（残差 CNN，无增强）81.84%、D（残差 CNN，裁剪与翻转）85.72%�
 
 ## Lab04 · Seq2Seq 德译英
 
-在 Multi30k 原始划分上比较参数量接近的 GRU 与自建 Transformer。首轮七组训练覆盖乘性注意力、双向编码、LayerNorm 位置和学习率。第二轮从同一检查点比较延长训练和标签平滑，检验随机种子、BPE 规模和长度惩罚的影响，并对照全前缀与 KV 缓存解码。两轮统一计算 BLEU-1/2/4、ROUGE-L 和 DeBERTa BERTScore。
+实验四将 Multi30k 的德语图像描述翻译成英语，比较固定向量 GRU、带注意力的 GRU 和自建 Transformer。
+沿用官方划分的 29,000 对训练句、1,014 对验证句和 1,000 对测试句，仅用训练集拟合德英联合 BPE 词表。
+基线 GRU 和 Transformer 的[参数量](Lab04/results/invariants.json)分别为 355,392 和 365,568，相差 2.86%。
+首轮七组模型固定种子 42、批大小 128，各训练 8 轮，比较注意力、双向编码、层归一化位置和学习率。
+第二轮从注意力 GRU 和 Transformer 各自的第 8 轮检查点继续训练，比较标签平滑和束搜索长度惩罚，
+另做随机种子与词表规模对照。两轮均按验证集结果选定系统，
+再在同一测试集上计算 BLEU-1/2/4、ROUGE-L 和 BERTScore F1。
 
-[报告 PDF](Lab04/report.pdf) · [代码与运行说明](Lab04/README.md) · [工作流程](Lab04/WORKFLOW.md) · [执行规范](Lab04/AGENTS.md) · [首轮测试](Lab04/results/test.json) · [第二轮测试](Lab04/results/optimization/test.json)
+代码和实验记录位于 `Lab04/`，**脚本必须在该目录内运行**（内部使用相对路径）。
+完整复现前，将课程提供的原版 `实验报告模板.tex` 放入 `Lab04/`，供脚本核对模板指纹。
+从仓库根目录运行以下命令即可复现两轮实验。
+
+```powershell
+Set-Location ./Lab04
+conda env create -f environment.yml
+conda run --no-capture-output -n lab4-seq2seq python code/run.py --fresh --optimize
+```
+
+`--fresh` 在 `Lab04/tmp/lab4-repro-*/` 下建立独立副本，保留仓库中的原始记录。
+首次运行会下载 Multi30k 和约 1.63 GB 的 `microsoft/deberta-large-mnli` 评分权重。
+完整实验共训练 152 轮（首轮 56 轮，第二轮新增 96 轮），省去 `--optimize` 可单独复现首轮。
+
+最小验证流程可在创建环境后从 `Lab04/` 运行，无需课程模板或重新训练。
+
+```powershell
+conda run --no-capture-output -n lab4-seq2seq python code/test_optimization.py
+conda run --no-capture-output -n lab4-seq2seq python code/verify_results.py
+```
+
+第一条命令检查解码缓存、标签平滑、词表切换和配对评分。第二条命令获取官方参考译文，
+复算六组系统的 BLEU、ROUGE-L 和已记录的逐句 BERTScore F1 均值。追加 `--semantic` 可重新计算语义分数。
+放入原版模板后，运行 `conda run --no-capture-output -n lab4-seq2seq python code/check_rigor.py --stage 8`
+可核对两轮实验记录、报告指标和页数。分阶段运行与断点恢复见[完整运行说明](Lab04/README.md)。
+
+### Lab04 文件
+
+- `Lab04/code/` 包含 21 个 Python 脚本。`models.py` 定义 GRU 和 Transformer，
+  `train.py` 与 `experiments.py` 分别负责两轮训练，`generate.py` 和 `cached.py` 实现自回归解码与键值缓存，
+  `evaluate.py` 统一评分，`run.py` 提供复现入口。
+- `Lab04/results/` 保存首轮七组[训练记录](Lab04/results/runs/)、[验证选模](Lab04/results/selection.json)、
+  [测试指标](Lab04/results/test.json)和[逐句预测](Lab04/results/predictions/)。
+- `Lab04/results/optimization/` 保存第二轮十组[训练记录](Lab04/results/optimization/runs/)、
+  [验证选模](Lab04/results/optimization/selection.json)、[测试指标](Lab04/results/optimization/test.json)、
+  [逐句预测](Lab04/results/optimization/predictions/)和[配对分析](Lab04/results/optimization/analysis.json)。
+- [首轮四张图](Lab04/results/figures/)展示损失、梯度与解码对照、注意力热图和逐词生成过程。
+  [第二轮训练曲线](Lab04/results/optimization/learning.pdf)对比普通续训与标签平滑，另附[报告核对记录](Lab04/results/report_review.json)。
+- [报告源码](Lab04/report.tex)｜[报告 PDF](Lab04/report.pdf)｜[运行说明](Lab04/README.md)｜
+  [工作规范](Lab04/WORKFLOW.md)｜[执行规范](Lab04/AGENTS.md)｜[环境定义](Lab04/environment.yml)｜[依赖锁文件](Lab04/environment-lock.txt)
+
+首轮采用宽度 4 的束搜索，注意力 GRU（R1）和 Transformer（T0）的测试 BLEU-4 分别为 22.03 和 25.41。
+第二轮两者均训练至第 20 轮。R1 采用标签平滑 0.1 和长度惩罚 0.6，测试 BLEU-4 提高至 **28.58**。
+T0 沿用普通交叉熵，长度惩罚调至 1.0，测试 BLEU-4 提高至 **28.82**。
+T0 比 R1 高 0.24 点，2,000 次配对抽样得到的差值 95% 置信区间为 [−0.66, 1.14]，仅凭 BLEU-4 难以判定优劣。
+
+固定第 8 轮 T0 和相同的束搜索设置，键值缓存将本机整套验证集的平均解码时间从 20.34 秒降至 5.44 秒，
+加速 **3.74 倍**，1,014 句译文逐句一致，详见[测速记录](Lab04/results/optimization/speed.json)。
+三种子对照仅覆盖 8 轮训练，20 轮结果来自种子 42。数据、分词器和模型权重均保存在本地忽略目录中。
