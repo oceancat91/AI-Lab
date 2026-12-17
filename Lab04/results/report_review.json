@@ -1,12 +1,21 @@
 {
-  "review_date": "2026-12-04",
-  "pdf_sha256": "a77b6aac0b1f2b396f788ae4b8045a57ed6dc3024ac7e2fd33c1b91747d63ce4",
+  "review_date": "2026-12-17",
+  "pdf_sha256": "c87ddcfcea7c8f077b3225fdb5cc9d46b82708f8851fdd385864d5283d6241c8",
   "sources_sha256": {
-    "report.tex": "6674479322330e82a1e9e1aa820c2d8ec23281501ee763dd99ec0b8ce28d5c0d",
+    "report.tex": "e9713a349ac929525ae881727fc466c06fdfba909c0d57800ffc8556d5570765",
     "实验报告模板.tex": "5da4581bc9b5622b4f897f097ebab20c6095f4afdf566a754fc46560577fff9e",
     "results/analysis.json": "dc3618cd6f103e4a660dd9e454cf2294f5d360d0acbd2c3eb8060cbd917726b8",
     "results/test.json": "d5d5e9a8190ea9001e9ebaaf07366e1b69460356edaea24cde25a55e019ad870",
-    "results/selection.json": "ced791ff5e122727ef6dff59056584a3436134b8fcd7470c2670d55322d17cab"
+    "results/selection.json": "ced791ff5e122727ef6dff59056584a3436134b8fcd7470c2670d55322d17cab",
+    "results/optimization/selection.json": "6f3fabddccfdd3db3730ddb74b3dd33047762a4528d96c23614d80561e21d3c9",
+    "results/optimization/test.json": "516581e3854ec992e0a429f1eb15acc618b05a5d8a4e4413927fb28beb46f289",
+    "results/optimization/analysis.json": "c184fe886ed7e778d6246690ac3680ccf1633b37db7ecdcbee733a95ab873ea4",
+    "results/optimization/speed.json": "0c1d1e8557f09c9919f1cad954a880a5b83343ace209a0dece59beb32445e4bf",
+    "results/optimization/learning.pdf": "6ff0e14262c9f729a2e0fc2a13325f2055b6e96c5811ff1e92017be00656117e",
+    "results/figures/loss.pdf": "050756d8bbabb79ba8618dcff8c2c226f04a5e3739e7b8c69ffdcd9fac28a21b",
+    "results/figures/gradient_decoding.pdf": "ec0e0cfc0bd3620515157af7c3880d6fbd370d2961fbfc9ecc7033a035a6df67",
+    "results/figures/attention.pdf": "b538e6119b032764a40b6bb1ec60cbb355bf8badc00d0126e64f962c09de9dc6",
+    "results/figures/generation.pdf": "ff4505876bee2c54573d64b3a55298040822fff58ec60052c105b128e064eeef"
   },
   "pages_reviewed": [
     1,
@@ -15,18 +24,9 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
-  "render_method": "Poppler pdftoppm, 120 dpi, all final page PNGs visually inspected.",
-  "page_sha256": {
-    "page-1.png": "2dce2bd22c1480063674ed2578807998044c1486f5e8ba2fce2b904a1ef7e143",
-    "page-2.png": "9a3b6d3cc522abac9405ae917933448bb334a9616b61bac72af3eb069cf944c2",
-    "page-3.png": "46c379b621adb5099e1505683512e97310a91d064ba3470a4a09a88ee3a67ebe",
-    "page-4.png": "2f3aaa3f07c947cff93d6e5bdc32179a9493b86edfca3d883c2ca53fddd14b29",
-    "page-5.png": "b4945d49ed4ccdab5ccfaaf48e198ab5aeed52bb0d1c963e86e54adbc5ac812b",
-    "page-6.png": "13f351c02566290b1aa5d0ef4f467546ef543500324736e3095270e04078ae69",
-    "page-7.png": "86b0aa4d8dd480f6ce8c706fac7b16abbf58c914e94e5ff87016d3167f0c3e62"
-  },
   "page_size": "A4",
   "preamble_byte_identical": true,
   "sections": [
@@ -38,15 +38,23 @@
     "讨论",
     "实验总结"
   ],
+  "page_sha256": {
+    "page-1.png": "71e5f7a45dfbd17328c84cb6b8cd2691934d968de65436e5a72d46c8f2c5b159",
+    "page-2.png": "66f84257531662c561f20de8aebd66c233c0a1321de61ca6a8c4c79552c40f25",
+    "page-3.png": "e0595086c06e5c3875366fb39976146e8e61ae36616bfaca5360e1bd6813edb2",
+    "page-4.png": "577657e338f0f556431592c73c1aa54c7df672d0d2e623a0379450eb24143949",
+    "page-5.png": "430d8568c38348ae6f7f52924d593b325d30eca6492a07954a7c6a54b538aa23",
+    "page-6.png": "ca09cda17a4506a2cbedb74a2b8333cf7d2c0a3a796e6ca28b71f912cb725de6",
+    "page-7.png": "45a5f3a780149d3db3221ce93dd39f83daf5e6ef5934581e5418fdf12a9917c1",
+    "page-8.png": "9fdc63cf9808463ba8ceb69531a3929c02b8ea1b2ca79de2e3e7d74b86af8880"
+  },
+  "render_method": "Poppler pdftoppm, 120 dpi, all eight page images inspected.",
   "checks": [
-    "Name and student number verified in the visible title block",
-    "All four systems and all 20 test scores matched the compiled PDF",
-    "CJK, western text, formulas, code, three tables and four vector figures legible",
-    "Captions, header, footer, links and references reviewed on the final pages"
+    "Original preamble and section/subsection order, identity and repository link verified",
+    "Seven baseline rows and thirty test metric cells verified against stored results",
+    "Six pairs of validation decoding scores, three-seed summary and size ablation checked",
+    "Original and optimized test length bins and five figures verified",
+    "All nine bibliographic entries cited. No overfull boxes, missing glyphs or undefined references."
   ],
-  "tex_notes": "The supplied fancyhdr layout emits a headheight advisory during template and report compilation. All seven header rules and page numbers were inspected. No overfull boxes, missing glyphs or unresolved references in the final log.",
-  "replication": [
-    "Clean restart through stage 2 reproduced the tokenizer, data manifest and eight invariant checks byte-for-byte",
-    "All 1000 reference hashes for each of four systems matched in an independent pass; BLEU-1/2/4, ROUGE-L and the mean of recorded BERTScore F1 values were recalculated"
-  ]
+  "tex_notes": "The original fancyhdr layout emits a headheight advisory. Header rules and footers checked visually."
 }

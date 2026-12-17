@@ -157,6 +157,6 @@ C（残差 CNN，无增强）81.84%、D（残差 CNN，裁剪与翻转）85.72%�
 
 ## Lab04 · Seq2Seq 德译英
 
-在 Multi30k 原始划分上比较参数量接近的 GRU 与自建 Transformer。七组训练覆盖乘性注意力、双向编码、LayerNorm 位置和学习率对照。验证集确定解码策略，测试集统一计算 BLEU-1/2/4、ROUGE-L 和 DeBERTa BERTScore。
+在 Multi30k 原始划分上比较参数量接近的 GRU 与自建 Transformer。首轮七组训练覆盖乘性注意力、双向编码、LayerNorm 位置和学习率。第二轮从同一检查点比较延长训练和标签平滑，检验随机种子、BPE 规模和长度惩罚的影响，并对照全前缀与 KV 缓存解码。两轮统一计算 BLEU-1/2/4、ROUGE-L 和 DeBERTa BERTScore。
 
-[报告 PDF](Lab04/report.pdf) · [代码与运行说明](Lab04/README.md) · [工作流程](Lab04/WORKFLOW.md) · [执行规范](Lab04/AGENTS.md) · [测试结果](Lab04/results/test.json)
+[报告 PDF](Lab04/report.pdf) · [代码与运行说明](Lab04/README.md) · [工作流程](Lab04/WORKFLOW.md) · [执行规范](Lab04/AGENTS.md) · [首轮测试](Lab04/results/test.json) · [第二轮测试](Lab04/results/optimization/test.json)

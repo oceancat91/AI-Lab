@@ -1,0 +1,41 @@
+{
+  "count": 1000,
+  "selection_sha256": "6f3fabddccfdd3db3730ddb74b3dd33047762a4528d96c23614d80561e21d3c9",
+  "bert_score": {
+    "model_type": "microsoft/deberta-large-mnli",
+    "revision": "7296194b9009373def4f7c5dad292651e4b5cf4e",
+    "num_layers": 18,
+    "signature": "microsoft/deberta-large-mnli_L18_no-idf_version=0.3.12(hug_trans=4.46.3)",
+    "library": "0.3.13",
+    "lang": "en",
+    "idf": false,
+    "rescale_with_baseline": false,
+    "use_fast_tokenizer": false,
+    "seconds": 318.6511164000003
+  },
+  "systems": {
+    "R1": {
+      "bleu1": 59.793912524598255,
+      "bleu2": 45.6352049253924,
+      "bleu4": 28.582290666143642,
+      "rougeL": 0.5983675397443551,
+      "decode_seconds": 5.133522699999958,
+      "eos_fraction": 1.0,
+      "bert_f1": 0.7631913781762123,
+      "predictions_sha256": "b2f7265da19bf013b71ccce7a1b889695401f3f1119334b12bf0bb9fd66586c1"
+    },
+    "T0": {
+      "bleu1": 60.38458937804977,
+      "bleu2": 46.527731778742606,
+      "bleu4": 28.820997957728366,
+      "rougeL": 0.6205938083558037,
+      "decode_seconds": 10.855202700000063,
+      "cache_differences": 0,
+      "cached_seconds": 10.855202700000063,
+      "original_seconds": 45.51497070000005,
+      "eos_fraction": 1.0,
+      "bert_f1": 0.7826036261320114,
+      "predictions_sha256": "a6f4d8a644fb11fdd64e6b87b07c4d70f0cfb3a41c5f13a76f8531bbb8c5fcd6"
+    }
+  }
+}

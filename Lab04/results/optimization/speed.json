@@ -1,0 +1,74 @@
+{
+  "model": "T0",
+  "epoch": 8,
+  "split": "val",
+  "beam": 4,
+  "alpha": 0.6,
+  "batch": 40,
+  "seed": 42,
+  "threads": 4,
+  "warmup_batches": 1,
+  "steps": 13,
+  "max_logit_error": 7.62939453125e-06,
+  "parent_logit_error": 5.7220458984375e-06,
+  "trials": [
+    {
+      "method": "original",
+      "seconds": 20.71707289999995,
+      "examples": 1014,
+      "scores": {
+        "bleu1": 58.47319661754188,
+        "bleu2": 43.93810338650782,
+        "bleu4": 25.919442847379248,
+        "rougeL": 0.5984091469518198
+      },
+      "different": 0,
+      "output_sha256": "ef9d24845d37858b3913e627f71b0566876c5aacb9b98be8b0cb5541061257f8"
+    },
+    {
+      "method": "cached",
+      "seconds": 5.457624099999975,
+      "examples": 1014,
+      "scores": {
+        "bleu1": 58.47319661754188,
+        "bleu2": 43.93810338650782,
+        "bleu4": 25.919442847379248,
+        "rougeL": 0.5984091469518198
+      },
+      "different": 0,
+      "output_sha256": "ef9d24845d37858b3913e627f71b0566876c5aacb9b98be8b0cb5541061257f8"
+    },
+    {
+      "method": "cached",
+      "seconds": 5.417928200000006,
+      "examples": 1014,
+      "scores": {
+        "bleu1": 58.47319661754188,
+        "bleu2": 43.93810338650782,
+        "bleu4": 25.919442847379248,
+        "rougeL": 0.5984091469518198
+      },
+      "different": 0,
+      "output_sha256": "ef9d24845d37858b3913e627f71b0566876c5aacb9b98be8b0cb5541061257f8"
+    },
+    {
+      "method": "original",
+      "seconds": 19.954606199999944,
+      "examples": 1014,
+      "scores": {
+        "bleu1": 58.47319661754188,
+        "bleu2": 43.93810338650782,
+        "bleu4": 25.919442847379248,
+        "rougeL": 0.5984091469518198
+      },
+      "different": 0,
+      "output_sha256": "ef9d24845d37858b3913e627f71b0566876c5aacb9b98be8b0cb5541061257f8"
+    }
+  ],
+  "mean_seconds": {
+    "original": 20.335839549999946,
+    "cached": 5.437776149999991
+  },
+  "speedup": 3.7397345880080004,
+  "checkpoint_sha256": "b992c716946853ad13466deb7f6bab89e1e090ff0002c851c4cd46e1666a07ce"
+}

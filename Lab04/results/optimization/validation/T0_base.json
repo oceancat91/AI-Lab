@@ -1,0 +1,61 @@
+{
+  "signature": {
+    "key": "T0",
+    "variant": "base",
+    "split": "val",
+    "run_sha256": "3b506454e3338211b2d6e7891a2b34f0172f550fdada27fa891d529b8e80950f",
+    "sources": {
+      "cached.py": "7afebb1afffaffac4b98e41b9bb0fe984511df980888c102603f91609adb08b7",
+      "generate.py": "8f009308d67078dba23ddd14e94c76094fe418dc53db92fb95c79346612dfea0",
+      "optimize.py": "5bf709834497d727821672fd179ceae5d366ff03035c29fda44d96bb3eeb7174"
+    },
+    "epoch": 8,
+    "parameters": 365568,
+    "checkpoint_sha256": "b992c716946853ad13466deb7f6bab89e1e090ff0002c851c4cd46e1666a07ce"
+  },
+  "metrics": {
+    "greedy": {
+      "examples": 1014,
+      "output_sha256": "2f5e2a8cb35c0adf73025a5bdcb534b20cd34e42f52c9d96fc13a743feef23d5",
+      "scores": {
+        "bleu1": 58.11338933084309,
+        "bleu2": 43.16243237849227,
+        "bleu4": 24.937582207683686,
+        "rougeL": 0.5822408050766965
+      },
+      "length_ratio": 0.9606441417713899,
+      "repeated_sentences": 54,
+      "missing_eos": 2
+    },
+    "0.6": {
+      "examples": 1014,
+      "output_sha256": "ef9d24845d37858b3913e627f71b0566876c5aacb9b98be8b0cb5541061257f8",
+      "cached_sha256": "ef9d24845d37858b3913e627f71b0566876c5aacb9b98be8b0cb5541061257f8",
+      "cache_differences": 0,
+      "scores": {
+        "bleu1": 58.47319661754188,
+        "bleu2": 43.93810338650782,
+        "bleu4": 25.919442847379248,
+        "rougeL": 0.5984091469518198
+      },
+      "length_ratio": 0.9164722702987433,
+      "repeated_sentences": 36,
+      "missing_eos": 0
+    },
+    "1.0": {
+      "examples": 1014,
+      "output_sha256": "742a374a39827c35d59b873aba97fa541cebc3c46e8f07d3566ca354f8767599",
+      "cached_sha256": "742a374a39827c35d59b873aba97fa541cebc3c46e8f07d3566ca354f8767599",
+      "cache_differences": 0,
+      "scores": {
+        "bleu1": 59.000019224318216,
+        "bleu2": 44.35040036856068,
+        "bleu4": 26.124385231972887,
+        "rougeL": 0.5983769651577447
+      },
+      "length_ratio": 0.9327263149973662,
+      "repeated_sentences": 43,
+      "missing_eos": 0
+    }
+  }
+}

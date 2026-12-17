@@ -1,0 +1,48 @@
+{
+  "signature": {
+    "key": "T0",
+    "variant": "smooth",
+    "split": "val",
+    "run_sha256": "17e69b9abaf1b4d55fc99b1f6dc17e825cba6742d9e86979fef49a84ea5c4395",
+    "sources": {
+      "cached.py": "7afebb1afffaffac4b98e41b9bb0fe984511df980888c102603f91609adb08b7",
+      "generate.py": "8f009308d67078dba23ddd14e94c76094fe418dc53db92fb95c79346612dfea0",
+      "optimize.py": "5bf709834497d727821672fd179ceae5d366ff03035c29fda44d96bb3eeb7174"
+    },
+    "epoch": 20,
+    "parameters": 365568,
+    "checkpoint_sha256": "d312624bd88ed4e64c27927e64a80dfd35a72059c35053983725a445d0d2ad6b"
+  },
+  "metrics": {
+    "0.6": {
+      "examples": 1014,
+      "output_sha256": "365de7e1d7878adb3169c2b0b6fe2c4fd49ed81752dcdcc11c60765081a2c586",
+      "cached_sha256": "365de7e1d7878adb3169c2b0b6fe2c4fd49ed81752dcdcc11c60765081a2c586",
+      "cache_differences": 0,
+      "scores": {
+        "bleu1": 60.61695771653593,
+        "bleu2": 46.43759861292103,
+        "bleu4": 28.31719825743941,
+        "rougeL": 0.6191253382132748
+      },
+      "length_ratio": 0.9203100308525849,
+      "repeated_sentences": 16,
+      "missing_eos": 0
+    },
+    "1.0": {
+      "examples": 1014,
+      "output_sha256": "a494f5b8326907fbbb3a0b35b07abb508b20b30074e7e74fae3ade2472ff8b64",
+      "cached_sha256": "a494f5b8326907fbbb3a0b35b07abb508b20b30074e7e74fae3ade2472ff8b64",
+      "cache_differences": 0,
+      "scores": {
+        "bleu1": 61.08461564327355,
+        "bleu2": 46.79362128263186,
+        "bleu4": 28.49857803213199,
+        "rougeL": 0.6181921514220128
+      },
+      "length_ratio": 0.9355105726540748,
+      "repeated_sentences": 23,
+      "missing_eos": 0
+    }
+  }
+}

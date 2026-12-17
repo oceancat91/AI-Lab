@@ -2,7 +2,18 @@
 
 本实验用固定向量 GRU、带注意力的 GRU 和自建 Transformer 翻译德语图像描述。第一轮保留全部七组 8 轮对照。第二轮从相同的第 8 轮状态出发，研究训练时长、标签平滑和解码长度惩罚，另用三种随机种子和两种词表检验结果的敏感性。完整的训练记录、验证选择和逐句预测可在仓库查看。
 
-[实验报告](report.pdf) · [实验仓库](https://github.com/oceancat91/AI-Lab/tree/main/Lab04) · [首轮记录](https://github.com/oceancat91/AI-Lab/tree/main/Lab04/results) · [第二轮记录](https://github.com/oceancat91/AI-Lab/tree/main/Lab04/results/optimization)
+[实验报告](report.pdf) · [实验仓库](https://github.com/oceancat91/AI-Lab/tree/main/Lab04) · [首轮报告存档](https://github.com/oceancat91/AI-Lab/blob/48c5265c5d136ee254d228432118baf984750fd5/Lab04/report.pdf) · [首轮记录](https://github.com/oceancat91/AI-Lab/tree/main/Lab04/results) · [第二轮记录](https://github.com/oceancat91/AI-Lab/tree/main/Lab04/results/optimization)
+
+## 两轮测试结果
+
+两轮使用同一批 1,000 条测试句。首轮使用 8 轮模型和宽度 4、长度惩罚 0.6 的束搜索。第二轮保留原词表和参数量，按 1,014 句验证集的 BLEU-4 选定以下配置。增益按未舍入的数值计算。
+
+| 模型 | 第二轮设置 | 首轮 BLEU-4 | 第二轮 BLEU-4 | 增益的 95% 配对区间 | 第二轮 ROUGE-L | 第二轮 BERTScore F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 注意力 GRU（R1） | 20 轮，标签平滑 0.1，长度惩罚 0.6 | 22.03 | 28.58 | [5.72, 7.44] | 0.5984 | 0.7632 |
+| Transformer（T0） | 20 轮，普通交叉熵，长度惩罚 1.0 | 25.41 | 28.82 | [2.62, 4.19] | 0.6206 | 0.7826 |
+
+第二轮 T0 与 R1 的测试 BLEU-4 相差 0.24 点。2,000 次配对抽样得到的差值区间为 [-0.66, 1.14]，只反映测试句的抽样波动。20 轮实验只用种子 42，三种子对照覆盖 8 轮。固定第 8 轮 T0，键值缓存使本机整套验证集的平均解码时间从 20.34 秒降至 5.44 秒，译文逐句一致。
 
 ## 安装
 
@@ -26,7 +37,7 @@ python code/run.py --optimize
 首次运行会下载固定版本的 [Multi30k](https://huggingface.co/datasets/bentrevett/multi30k) 和约 1.63 GB 的 [DeBERTa 权重](https://huggingface.co/microsoft/deberta-large-mnli)。原始数据、分词器和模型写入 `cache/`，指标和图表写入 `results/`。完整运行包含多次从头训练和语义评分。可先执行以下两条命令，分别做快速检查和继续训练。
 
 ```shell
-python code/run.py --through 2
+python code/run.py --through 2 --optimize
 python code/run.py --start 3 --optimize
 ```
 
@@ -34,7 +45,7 @@ python code/run.py --start 3 --optimize
 
 ## 阶段与恢复
 
-- 阶段 0–2 记录软件环境，核对官方原始划分，训练联合 BPE，检查参数量、掩码、因果关系、解码停止和指标计算。官方训练、验证、测试样本数依次为 29,000、1,014、1,000。
+- 阶段 0–2 记录软件环境，核对官方原始划分，训练联合 BPE，检查参数量、掩码、因果关系、解码停止和指标计算。官方训练、验证、测试样本数依次为 29,000、1,014、1,000。开启第二轮后另行检查父束缓存、平滑损失和梯度、词表切换及配对评分。可用 `python code/test_optimization.py` 离线运行这四项检查。
 - 阶段 3–4 训练 R0，随后训练 R1、R2、R1L、T0、T1、T0L。中断后使用 `python code/run.py --start 3 --optimize` 或 `--start 4`。脚本核对已有检查点、代码和数据指纹，从最近完成的轮次恢复。
 - 阶段 5 先按验证 NLL 选轮，再比较七组贪心验证 BLEU-4，分别为两个家族选择解码方式。启用第二轮时，脚本接着训练新增对照并独立冻结验证选择。若已有 `results/selection.json`，使用 `python code/run.py --start 6 --optimize` 恢复第二轮训练、验证和后续评测。
 - 阶段 6 依据冻结记录生成测试译文。BLEU-1/2/4 使用 SacreBLEU 的 13a 分词、区分大小写和指数平滑。ROUGE-L 按同一分词计算逐句最长公共子序列 F1 后取平均。BERTScore 调用 `bert_score.score`，指定英文和 `microsoft/deberta-large-mnli`，使用默认第 18 层和默认评分设置，取逐句 F1 均值。
@@ -46,7 +57,7 @@ python code/run.py --start 3 --optimize
 
 `code/optimize.py` 对原版、普通续训和平滑续训分别比较宽度 4、长度惩罚系数 0.6 和 1.0，按验证 BLEU-4 为每族选一组。`code/cached.py` 在保留原始全前缀解码的同时实现增量键值缓存。它检查重复与重排父束、验证全部子词和停止状态，再对两种实现预热并交错计时。若新候选出现差异，质量评估采用原解码结果。
 
-原实验的两类训练任务按配置并发，复现入口默认串行运行，耗时会随硬件和同时运行的进程变化。每组的训练量、随机状态与评分标准均可从记录核对。
+第二轮的 R1 与 T0 训练按模型并发，复现入口默认串行运行，耗时会随硬件和同时运行的进程变化。每组的训练量、随机状态与评分标准均可从记录核对。
 
 ## 复核结果
 

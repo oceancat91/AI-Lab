@@ -67,6 +67,8 @@ if __name__ == '__main__':
         for command in STEPS[stage]:
             print(f'Stage {stage} – {command}', flush=True)
             execute(*command)
+        if args.optimize and stage == 2:
+            execute('test_optimization.py')
         check(stage)
         if args.optimize and stage == 5:
             optimize_validation()

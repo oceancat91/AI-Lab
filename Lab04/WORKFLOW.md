@@ -63,11 +63,11 @@
 - 图像描述翻译语料、全局注意力、Transformer 与归一化位置。[Elliott 等](https://aclanthology.org/W16-3210/) · [Luong 等](https://aclanthology.org/D15-1166/) · [Vaswani 等](https://arxiv.org/abs/1706.03762) · [Xiong 等](https://proceedings.mlr.press/v119/xiong20b.html)
 - 长度惩罚与语义评分。[Wu 等](https://arxiv.org/abs/1609.08144) · [BERTScore 实现](https://github.com/Tiiiger/bert_score)
 
-## 7. 执行记录
+## 7. 第一轮执行记录
 
 2026-12-03 先登记流程和规范，再完成七组训练与验证选择。2026-12-04 完成测试、图表和报告。总计 56 轮，纯训练耗时 40.25 分钟。参数量分别为 R0 基线 355,392、T0 基线 365,568。验证集为每个家族选定宽度 4、长度惩罚 0.6 的束搜索。R1 和 T0 的测试 BLEU-4 分别为 22.03 和 25.41。
 
-题面列出的五类加分工作对应报告第 2–6 页。7 页 PDF 的导言区与所给模板逐字节一致，七个章节、三张结果表和四幅图已经核对。复现入口、阶段检查和逐句证据见 [README](README.md)、[测试汇总](results/test.json) 和 [报告核对记录](results/report_review.json)。
+题面列出的五类加分工作对应首轮报告第 2–6 页。[首轮 7 页 PDF](https://github.com/oceancat91/AI-Lab/blob/48c5265c5d136ee254d228432118baf984750fd5/Lab04/report.pdf) 的导言区与所给模板逐字节一致，七个章节、三张结果表和四幅图已经核对。复现入口、阶段检查和逐句证据见 [README](README.md)、[测试汇总](results/test.json) 和 [首轮报告核对记录](https://github.com/oceancat91/AI-Lab/blob/48c5265c5d136ee254d228432118baf984750fd5/Lab04/results/report_review.json)。
 
 ## 8. 第二轮对照协议（2026-12-17，训练前登记）
 
@@ -79,3 +79,12 @@
 4. T0 的增量解码缓存每层因果自注意力历史键值和静态交叉注意力投影。先验证逐步 logits、父束重排和整套译文；用原 T0、第 8 轮、宽 4、系数 0.6 和同一顺序预热后交错测两轮，单独测时。若在新候选上与全前缀实现有差异，记录差异并使用原始解码做质量比较。训练可按配置并发，每进程 4 线程，训练秒数按进程记录。
 5. 冻结后在原 1,000 条测试上统一评价新系统，沿用原评价器、相同设备及默认 DeBERTa。保留旧结果，配对比较新旧系统的 BLEU-4、ROUGE-L 和 BERTScore F1，并按原分组检查长句，区间用种子 42 的 2,000 次配对自助抽样。新旧测试复用同一基准，所报区间只反映句子抽样。
 6. 新试验的结果位于 `results/optimization/`，权重仅放入 `cache/`。训练、验证、测试、分析依次验收，原阶段 0–8 继续执行。原模板的导言区及章节顺序保留，更新报告不超过 8 页。桌面压缩包根目录只含 code/、README.md、requirements.txt 与 report.pdf；GitHub 保留全部复核材料。
+
+## 9. 第二轮执行记录（2026-12-17）
+
+- 首轮七组逐轮记录、四组测试预测、原始图表与四个训练源文件沿用版本 `48c5265`。本轮在登记方案后新增 10 组，共 96 轮。四条续训分支各新增 12 轮，均在第 20 轮取得最低验证 NLL。另有四组随机种子、两组词表对照各训练 8 轮。各进程纯训练时间合计 63.83 分钟，部分运行时间重叠。
+- [验证选择](results/optimization/selection.json)在新测试评估前冻结。R1 选择平滑续训、束宽 4、长度惩罚 0.6，验证 BLEU-4 为 28.59。T0 选择普通续训、束宽 4、长度惩罚 1.0，得分 28.83。额外种子和分词器只用于验证集分析。
+- [独立测速](results/optimization/speed.json)使用相同第 8 轮权重、预热后交错解码 1,014 句。全前缀与缓存版平均耗时 20.34 和 5.44 秒，加速 3.74 倍。六种 T0 验证组合和最终测试组合分别核对全部输出，差异均为零。
+- [五项测试成绩](results/optimization/test.json)均高于各自首轮束搜索结果。R1 的 BLEU-4 从 22.03 升至 28.58，T0 从 25.41 升至 28.82。[配对分析](results/optimization/analysis.json)中，两个新系统的 BLEU-4 差值区间包含零。更长预算下的结论限于种子 42。
+- 复核命令为 `python code/audit_optimization.py --stage 7`、`python code/verify_results.py`、`python code/check_rigor.py --stage 8`。对齐全部六组逐句索引与参考指纹，复算词面指标及已保存的语义 F1 均值。模板页眉高度提示来自原版式，保留原设置，逐页检查了页眉、图表和页脚。详见[八页报告核对记录](results/report_review.json)。
+- 题面限定归档仅有四项，原阶段 0 要求仓库内的模板、工作流程和环境文件，精简包无法直接运行。现按交付形式分别检查。仓库保留模板和源文件核验，增加二轮结果与六组完整指标行的检查。提交包验证可交付文件，复现后可核对 PDF 与全部结果。额外的四个合成测试随 `python code/run.py --optimize --through 2` 一同执行。

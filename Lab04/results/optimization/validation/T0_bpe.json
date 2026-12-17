@@ -1,0 +1,31 @@
+{
+  "signature": {
+    "key": "T0",
+    "variant": "bpe",
+    "split": "val",
+    "run_sha256": "9e35bf26d3b577e1504c24b1963e6ab35a4e9b491b37de3c420ccc8b3ab0f2a1",
+    "sources": {
+      "cached.py": "7afebb1afffaffac4b98e41b9bb0fe984511df980888c102603f91609adb08b7",
+      "generate.py": "8f009308d67078dba23ddd14e94c76094fe418dc53db92fb95c79346612dfea0",
+      "optimize.py": "5bf709834497d727821672fd179ceae5d366ff03035c29fda44d96bb3eeb7174"
+    },
+    "epoch": 8,
+    "parameters": 431616,
+    "checkpoint_sha256": "8e75041709e649555c03929a8bef98996a1cef642ea22ca66fbb40351a02a86b"
+  },
+  "metrics": {
+    "greedy": {
+      "examples": 1014,
+      "output_sha256": "30584afa15d1959f1566d837d32d644e61b4d1ff98c644084f69b1c541575e2e",
+      "scores": {
+        "bleu1": 59.379207841337625,
+        "bleu2": 44.56841238412922,
+        "bleu4": 25.809696851751912,
+        "rougeL": 0.5987398435824651
+      },
+      "length_ratio": 0.9510873654902551,
+      "repeated_sentences": 50,
+      "missing_eos": 2
+    }
+  }
+}

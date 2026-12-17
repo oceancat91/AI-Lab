@@ -1,0 +1,158 @@
+{
+  "families": {
+    "R1": {
+      "changes": {
+        "bleu4": {
+          "delta": 6.555743431637612,
+          "low95": 5.721498704897007,
+          "high95": 7.437958342187711
+        },
+        "rougeL": {
+          "delta": 0.062480810561478875,
+          "low95": 0.056386465322421135,
+          "high95": 0.06921012019520333
+        },
+        "bert_f1": {
+          "delta": 0.04284909814596176,
+          "low95": 0.03822025894522667,
+          "high95": 0.047729081462323665
+        }
+      },
+      "length_bins": {
+        "1-10": {
+          "count": 528,
+          "bleu4": 29.278900515039293,
+          "rougeL": 0.6140093708143041,
+          "bert_f1": 0.7734638151684494
+        },
+        "11-15": {
+          "count": 364,
+          "bleu4": 29.235204658889042,
+          "rougeL": 0.5911668061115125,
+          "bert_f1": 0.7604768999166541
+        },
+        "16+": {
+          "count": 108,
+          "bleu4": 25.440348553677403,
+          "rougeL": 0.5461655049056565,
+          "bert_f1": 0.7221193722000828
+        }
+      },
+      "examples": [
+        {
+          "index": 0,
+          "source": "Ein Mann mit einem orangefarbenen Hut, der etwas anstarrt.",
+          "reference": "A man in an orange hat starring at something.",
+          "before": "A man with a gray hat on something.",
+          "after": "A man with an orange hat on something on the piece."
+        },
+        {
+          "index": 418,
+          "source": "Männer in Cowboyhüten stehen bei einem Rodeo herum.",
+          "reference": "Men in cowboy hats stand around at a rodeo.",
+          "before": "Men in mowboy suits are standing in front of a rope.",
+          "after": "Men in cowboy hats stand at a rodeo."
+        },
+        {
+          "index": 657,
+          "source": "Ein Mann mit Sonnenbrille bedient ein Baufahrzeug und lädt Kies auf den Boden ab.",
+          "reference": "A man with sunglasses is operating a construction automobile and releasing gravel on to the ground.",
+          "before": "A man with sunglasses, a wooks and pulls on the ground.",
+          "after": "A man with sunglasses is craning a bird and ready to the ground."
+        }
+      ],
+      "repeated_sentences": {
+        "before": 35,
+        "after": 34
+      }
+    },
+    "T0": {
+      "changes": {
+        "bleu4": {
+          "delta": 3.40713182567222,
+          "low95": 2.622089794331294,
+          "high95": 4.193784589006194
+        },
+        "rougeL": {
+          "delta": 0.02312470429304986,
+          "low95": 0.018054410656466156,
+          "high95": 0.02841318352763958
+        },
+        "bert_f1": {
+          "delta": 0.022180334389209747,
+          "low95": 0.018170246948301792,
+          "high95": 0.02628063088357448
+        }
+      },
+      "length_bins": {
+        "1-10": {
+          "count": 528,
+          "bleu4": 29.806093769276632,
+          "rougeL": 0.6372766982281793,
+          "bert_f1": 0.7918711503346761
+        },
+        "11-15": {
+          "count": 364,
+          "bleu4": 29.75446389572361,
+          "rougeL": 0.6188871028085413,
+          "bert_f1": 0.7856492906153857
+        },
+        "16+": {
+          "count": 108,
+          "bleu4": 24.019141131869635,
+          "rougeL": 0.5447852432316234,
+          "bert_f1": 0.7270307126972411
+        }
+      },
+      "examples": [
+        {
+          "index": 0,
+          "source": "Ein Mann mit einem orangefarbenen Hut, der etwas anstarrt.",
+          "reference": "A man in an orange hat starring at something.",
+          "before": "A man wearing an orange hat is looking at something.",
+          "after": "A man in an orange hat is looking at something."
+        },
+        {
+          "index": 418,
+          "source": "Männer in Cowboyhüten stehen bei einem Rodeo herum.",
+          "reference": "Men in cowboy hats stand around at a rodeo.",
+          "before": "Men in cowboy hats standing around a rodeo.",
+          "after": "Men in cowboy hats are standing around a rodeo."
+        },
+        {
+          "index": 657,
+          "source": "Ein Mann mit Sonnenbrille bedient ein Baufahrzeug und lädt Kies auf den Boden ab.",
+          "reference": "A man with sunglasses is operating a construction automobile and releasing gravel on to the ground.",
+          "before": "A man wearing sunglasses is pulling a breststle with a bill.",
+          "after": "A man wearing sunglasses is pulling a bull of the floor."
+        }
+      ],
+      "repeated_sentences": {
+        "before": 28,
+        "after": 18
+      }
+    }
+  },
+  "seed": 42,
+  "resamples": 2000,
+  "test_sha256": "516581e3854ec992e0a429f1eb15acc618b05a5d8a4e4413927fb28beb46f289",
+  "baseline_sha256": "d5d5e9a8190ea9001e9ebaaf07366e1b69460356edaea24cde25a55e019ad870",
+  "optimized_T0_minus_R1": {
+    "bleu4": {
+      "delta": 0.23870729158472415,
+      "low95": -0.6622126885768542,
+      "high95": 1.144118301931832
+    },
+    "rougeL": {
+      "delta": 0.02222626861144903,
+      "low95": 0.015691062491483342,
+      "high95": 0.028577524402861765
+    },
+    "bert_f1": {
+      "delta": 0.019412247955799104,
+      "low95": 0.014918392074108123,
+      "high95": 0.024261109489202494
+    }
+  },
+  "figure_sha256": "6ff0e14262c9f729a2e0fc2a13325f2055b6e96c5811ff1e92017be00656117e"
+}
